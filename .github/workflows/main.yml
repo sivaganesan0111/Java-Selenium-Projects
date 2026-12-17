@@ -31,8 +31,8 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run Maven tests
-        run: mvn -B clean test -f "${{ matrix.project }}/pom.xml"
+   - name: Run Maven tests
+  run: mvn -B clean test -Dheadless=true -f "${{ matrix.project }}/pom.xml"
 
       - name: Upload test reports and screenshots
         if: always()
