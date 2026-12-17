@@ -1,0 +1,48 @@
+
+name: Java Selenium Automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  selenium-tests:
+    name: ${{ matrix.project }} Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - Flipkart-Selenium
+          - OrangeHRM-Selenium
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run Maven tests
+        run: mvn -B clean test -f "${{ matrix.project }}/pom.xml"
+
+      - name: Upload test reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.project }}-test-results
+          path: |
+            ${{ matrix.project }}/reports/
+            ${{ matrix.project }}/screenshots/
+            ${{ matrix.project }}/logs/
+            ${{ matrix.project }}/target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
