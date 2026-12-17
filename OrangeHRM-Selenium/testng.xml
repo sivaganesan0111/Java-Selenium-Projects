@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Parallel execution: set parallel="methods" (or "classes") and adjust thread-count. -->
+<suite name="OrangeHRM Automation Suite" parallel="none" thread-count="2">
+    <test name="OrangeHRM Login">
+        <classes>
+            <class name="com.orangehrm.automation.tests.OrangeHRMLoginTest"/>
+        </classes>
+    </test>
+</suite>

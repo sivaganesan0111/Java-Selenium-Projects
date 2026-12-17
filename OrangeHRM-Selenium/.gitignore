@@ -1,0 +1,17 @@
+/target/
+/reports/
+/screenshots/
+/logs/
+/test-output/
+
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+*.log
+.env
+Thumbs.db
+.DS_Store
