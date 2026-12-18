@@ -41,6 +41,12 @@ public class FlipkartCartPage extends BasePage {
         return waits.until("cart lines to be readable", d -> findLine(productName)) > 0;
     }
 
+    /** Checks that the cart line of the product also shows the given storage size. */
+    public boolean containsVariant(String productName, String storage) {
+        return containsProduct(productName)
+                && containsStorage(getText(waitForLine(productName, "")), storage);
+    }
+
     public boolean isEmpty() {
         return driver.findElements(CART_LINES).isEmpty() && isDisplayed(EMPTY_CART);
     }

@@ -3,6 +3,7 @@ package com.flipkart.automation.base;
 import com.flipkart.automation.driver.DriverManager;
 import com.flipkart.automation.listeners.TestListener;
 import com.flipkart.automation.reports.ExtentTestManager;
+import com.flipkart.automation.utilities.ScreenshotUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebDriver;
@@ -37,5 +38,12 @@ public abstract class BaseTest {
     protected void step(String message) {
         log.info("STEP {}", message);
         ExtentTestManager.logInfo(message);
+    }
+
+    /** Saves a screenshot of the current page and embeds it in the HTML report. */
+    protected void attachScreenshot(String name) {
+        ScreenshotUtils.capture(driver(), name).ifPresentOrElse(
+                image -> ExtentTestManager.logScreenshot("Screenshot: " + name, image),
+                () -> step("Screenshot could not be captured"));
     }
 }

@@ -14,6 +14,7 @@
             <class name="com.flipkart.automation.tests.FlipkartSearchTest"/>
             <class name="com.flipkart.automation.tests.FlipkartProductTest"/>
             <class name="com.flipkart.automation.tests.FlipkartCartTest"/>
+            <class name="com.flipkart.automation.tests.FlipkartAddToCartTest"/>
             <class name="com.flipkart.automation.tests.FlipkartCheckoutTest"/>
         </classes>
     </test>

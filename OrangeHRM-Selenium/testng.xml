@@ -7,4 +7,9 @@
             <class name="com.orangehrm.automation.tests.OrangeHRMLoginTest"/>
         </classes>
     </test>
+    <test name="OrangeHRM Recruitment">
+        <classes>
+            <class name="com.orangehrm.automation.tests.OrangeHRMRecruitmentRecordsTest"/>
+        </classes>
+    </test>
 </suite>

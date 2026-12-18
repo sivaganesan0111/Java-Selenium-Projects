@@ -1,6 +1,7 @@
 package com.flipkart.automation.reports;
 
 import com.aventstack.extentreports.ExtentTest;
+import com.aventstack.extentreports.MediaEntityBuilder;
 
 /** Holds the report entry of the test running on the current thread. */
 public final class ExtentTestManager {
@@ -25,6 +26,13 @@ public final class ExtentTestManager {
         ExtentTest test = CURRENT.get();
         if (test != null) {
             test.info(message);
+        }
+    }
+
+    public static void logScreenshot(String message, String base64Image) {
+        ExtentTest test = CURRENT.get();
+        if (test != null) {
+            test.info(message, MediaEntityBuilder.createScreenCaptureFromBase64String(base64Image).build());
         }
     }
 

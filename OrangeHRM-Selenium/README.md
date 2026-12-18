@@ -16,6 +16,7 @@ UI test automation for the [OrangeHRM demo site](https://opensource-demo.orangeh
 | Headless | `mvn clean test -Dheadless=true` |
 | Firefox | `mvn clean test -Dbrowser=firefox` |
 | Login test only | `mvn clean test "-Dtest=OrangeHRMLoginTest"` |
+| Recruitment export test only | `mvn clean test "-Dtest=OrangeHRMRecruitmentRecordsTest"` |
 
 ## Results
 
@@ -32,3 +33,6 @@ UI test automation for the [OrangeHRM demo site](https://opensource-demo.orangeh
 | ID | Scenario | Class |
 | --- | --- | --- |
 | TC01 | Login with valid credentials | `OrangeHRMLoginTest` |
+| TC_ORANGEHRM_RECRUITMENT_001 | Export every Recruitment record, across all pages, to `OrangeHRM_Recruitment_Records.xlsx` in the Downloads folder, then validate the workbook | `OrangeHRMRecruitmentRecordsTest` |
+
+The recruitment export replaces the workbook on each run. If the workbook is open in Excel, the file is locked and the test fails with a message saying so; close it before running again.

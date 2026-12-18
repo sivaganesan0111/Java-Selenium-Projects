@@ -14,6 +14,7 @@ public class FlipkartHomePage extends BasePage {
 
     private static final By SEARCH_FIELD = By.name("q");
     private static final By LOGIN_POPUP_CLOSE = By.xpath("//span[@role='button' and normalize-space()='✕']");
+    private static final By FASHION_TAB = By.xpath("//a[.//*[normalize-space(text())='Fashion']]");
 
     public FlipkartHomePage(WebDriver driver) {
         super(driver);
@@ -47,6 +48,15 @@ public class FlipkartHomePage extends BasePage {
             return true;
         });
         return new FlipkartSearchResultsPage(driver).waitUntilLoaded();
+    }
+
+    /** Opens the Fashion store from the category bar. The login popup can appear late, so it is checked again. */
+    public FlipkartFashionPage openFashion() {
+        if (isLoginPopupDisplayed()) {
+            closeLoginPopupIfDisplayed();
+        }
+        click(FASHION_TAB);
+        return new FlipkartFashionPage(driver).waitUntilLoaded();
     }
 
     private void closeLoginPopupIfDisplayed() {

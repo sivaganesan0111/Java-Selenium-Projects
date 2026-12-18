@@ -3,6 +3,7 @@ package com.flipkart.automation.pages;
 import com.flipkart.automation.base.BasePage;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.openqa.selenium.By;
@@ -19,6 +20,9 @@ public class FlipkartSearchResultsPage extends BasePage {
     private static final By RESULT_HEADING = By.xpath("//span[starts-with(normalize-space(text()),'Showing')]");
     private static final By PRODUCT_CARDS = By.cssSelector(CARD);
     private static final By PRODUCT_IMAGES = By.cssSelector(CARD + " a[href*='/p/'] img[alt]");
+
+    private static final By NEXT_PAGE = By.xpath(
+            "//a[contains(@href,'page=') and translate(normalize-space(),'next','NEXT')='NEXT']");
 
     public FlipkartSearchResultsPage(WebDriver driver) {
         super(driver);
@@ -47,9 +51,34 @@ public class FlipkartSearchResultsPage extends BasePage {
         return readFromCard(partialName, card -> nameOf(card.findElement(CARD_IMAGE)));
     }
 
+    /**
+     * Returns the full name of the first listed product of the given model and storage. The name must start
+     * with the model, which rules out accessories such as "Back Cover for Samsung Galaxy ...".
+     */
+    public Optional<String> findProductVariant(String model, String storage) {
+        String expected = model.toLowerCase(Locale.ROOT);
+        return getProductNames().stream()
+                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(expected) && containsStorage(name, storage))
+                .findFirst();
+    }
+
     /** Returns the selling price, in rupees, listed for the first product matching the given text. */
     public int getProductPrice(String partialName) {
         return readFromCard(partialName, card -> parsePrice(card.findElement(CARD_PRICE).getText()));
+    }
+
+    /** Opens the next results page. Returns false when this is the last one. */
+    public boolean goToNextPage() {
+        if (!isDisplayed(NEXT_PAGE)) {
+            return false;
+        }
+        String previousHeading = getResultHeading();
+        List<String> previousNames = getProductNames();
+        click(NEXT_PAGE);
+        waitUntilReady("next page of search results", () -> isDisplayed(RESULT_HEADING)
+                && !getResultHeading().equals(previousHeading)
+                && !getProductNames().equals(previousNames));
+        return true;
     }
 
     /** Opens the first product whose name contains the given text and follows it into its new tab. */

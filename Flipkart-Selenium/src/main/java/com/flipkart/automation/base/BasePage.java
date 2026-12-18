@@ -124,6 +124,12 @@ public abstract class BasePage {
         return Integer.parseInt(matcher.group(1).replace(",", ""));
     }
 
+    /** Matches a storage size in product text regardless of spacing, so {@code 256GB} also finds {@code 256 GB}. */
+    protected static boolean containsStorage(String text, String storage) {
+        String size = storage.replaceAll("\\s+", "").replaceAll("(?<=\\d)(?=\\D)", "\\\\s*");
+        return Pattern.compile("(?<!\\d)" + size + "\\b(?!\\s*RAM)", Pattern.CASE_INSENSITIVE).matcher(text).find();
+    }
+
     /** Reports anti-automation and overload pages as such, instead of as a misleading locator failure. */
     private void failIfBlocked() {
         String title = driver.getTitle();

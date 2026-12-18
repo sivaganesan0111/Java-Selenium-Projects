@@ -34,6 +34,7 @@ Tests run one at a time by default. To run them in parallel, set `parallel="meth
 
 - `src/test/resources/config.properties` holds the browser, timeouts and the product used by the product, cart and checkout tests. Any key can be overridden with `-Dkey=value`.
 - `src/test/resources/testdata/FlipkartTestData.xlsx` holds the search data for TC02 (`SearchTerms`) and TC03 (`StorageDevices`). Add a row to add a test run.
+- `src/test/resources/testdata/Flipkart_AddToCart_TestData.xlsx` (sheet `AddToCart`, path set by `testdata.addToCart`) holds the rows for `FlipkartAddToCartTest`. Rows with `Execute` = `N` are reported as skipped. `search.maxPages` sets how many result pages are checked before the product is reported as unavailable.
 
 If the configured product is discontinued or out of stock, update `product.searchTerm`, `product.name` and the `StorageDevices` sheet.
 
@@ -49,6 +50,7 @@ If the configured product is discontinued or out of stock, update `product.searc
 | TC06 | Product in cart | `FlipkartCartTest` | regression |
 | TC07 | Quantity update | `FlipkartCartTest` | regression |
 | TC08 | Remove from cart | `FlipkartCartTest` | regression |
+| FK_TC_ADD_001 | Add a storage variant and quantity from Excel | `FlipkartAddToCartTest` | regression |
 | TC09 | Checkout navigation | `FlipkartCheckoutTest` | regression |
 
 ## Project layout
@@ -59,5 +61,5 @@ If the configured product is discontinued or out of stock, update `product.searc
 ## Known limits
 
 - **Checkout stops at login.** Tests run as a guest, so TC09 verifies that checkout opens Flipkart's login panel. It does not log in, enter personal details or place an order.
-- **Flipkart limits request rates.** Running the suite several times in a short period can make the cart show "Something went wrong" (HTTP 429). Affected tests fail with a message that says so; wait a while before running again.
+- **Flipkart limits request rates.** Running the suite several times in a short period can make the cart show "Something went wrong" or "Add to Cart Failed" (HTTP 429). Affected tests fail with a message that says so; wait a while before running again.
 - **The site is live.** Flipkart can change its markup, show a CAPTCHA or block automated traffic, especially from cloud networks such as GitHub Actions runners. The framework reports recognized block pages as a website restriction and does not try to bypass them.
