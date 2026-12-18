@@ -1,37 +1,33 @@
 package com.flipkart.automation.pages;
 
-import com.flipkart.automation.base.BasePage;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-/** Product listing shown after a search. Every product card carries its product id in {@code data-id}. */
-public class FlipkartSearchResultsPage extends BasePage {
+/** Product listing shown after a search. Each card names its product in the alt text of its image. */
+public class FlipkartSearchResultsPage extends BaseListingPage {
 
-    private static final String CARD = "div[data-id]";
     private static final By CARD_IMAGE = By.cssSelector("a[href*='/p/'] img[alt]");
     private static final By CARD_PRICE = By.xpath(".//div[starts-with(normalize-space(text()),'₹')]");
-
     private static final By RESULT_HEADING = By.xpath("//span[starts-with(normalize-space(text()),'Showing')]");
-    private static final By PRODUCT_CARDS = By.cssSelector(CARD);
-    private static final By PRODUCT_IMAGES = By.cssSelector(CARD + " a[href*='/p/'] img[alt]");
-
-    private static final By NEXT_PAGE = By.xpath(
-            "//a[contains(@href,'page=') and translate(normalize-space(),'next','NEXT')='NEXT']");
+    private static final By PRODUCT_IMAGES = By.cssSelector("div[data-id] a[href*='/p/'] img[alt]");
 
     public FlipkartSearchResultsPage(WebDriver driver) {
         super(driver);
     }
 
     FlipkartSearchResultsPage waitUntilLoaded() {
-        waitUntilReady("search results",
-                () -> isDisplayed(RESULT_HEADING) && !driver.findElements(PRODUCT_IMAGES).isEmpty());
+        waitUntilReady("search results", this::isListingReady);
         return this;
+    }
+
+    @Override
+    protected boolean isListingReady() {
+        return isDisplayed(RESULT_HEADING) && isPresent(PRODUCT_IMAGES);
     }
 
     /** Returns the summary line, for example: Showing 1 – 40 of 302 results for "pen drive". */
@@ -62,32 +58,19 @@ public class FlipkartSearchResultsPage extends BasePage {
                 .findFirst();
     }
 
+    /** Like {@link #findProductVariant(String, String)}, but also checks up to {@code maxPages} result pages. */
+    public Optional<String> findProductVariant(String model, String storage, int maxPages) {
+        return findOnPages(maxPages, () -> findProductVariant(model, storage));
+    }
+
     /** Returns the selling price, in rupees, listed for the first product matching the given text. */
     public int getProductPrice(String partialName) {
         return readFromCard(partialName, card -> parsePrice(card.findElement(CARD_PRICE).getText()));
     }
 
-    /** Opens the next results page. Returns false when this is the last one. */
-    public boolean goToNextPage() {
-        if (!isDisplayed(NEXT_PAGE)) {
-            return false;
-        }
-        String previousHeading = getResultHeading();
-        List<String> previousNames = getProductNames();
-        click(NEXT_PAGE);
-        waitUntilReady("next page of search results", () -> isDisplayed(RESULT_HEADING)
-                && !getResultHeading().equals(previousHeading)
-                && !getProductNames().equals(previousNames));
-        return true;
-    }
-
-    /** Opens the first product whose name contains the given text and follows it into its new tab. */
+    /** Opens the first product whose name contains the given text. */
     public FlipkartProductPage selectProductByName(String partialName) {
-        String productId = readFromCard(partialName, card -> card.getDomAttribute("data-id"));
-        Set<String> knownWindows = driver.getWindowHandles();
-        click(By.cssSelector("div[data-id='" + productId + "'] a[href*='/p/']"));
-        switchToWindow(knownWindows);
-        return new FlipkartProductPage(driver).waitUntilLoaded();
+        return openProductCard(readFromCard(partialName, card -> card.getDomAttribute("data-id")));
     }
 
     /** Finds the first matching card and reads from it in one step, so a re-render only causes another attempt. */

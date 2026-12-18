@@ -1,21 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<!-- Parallel execution: set parallel="methods" (or "classes") and adjust thread-count. -->
-<suite name="Flipkart Automation Suite" parallel="none" thread-count="2">
+<!-- Full regression suite. Parallel execution: set parallel="methods" (or "classes") and adjust thread-count. -->
+<suite name="Flipkart Regression Suite" parallel="none" thread-count="2">
     <test name="Flipkart Regression">
         <groups>
             <run>
-                <!-- Use "smoke" for the short suite. -->
                 <include name="regression"/>
             </run>
         </groups>
-        <classes>
-            <class name="com.flipkart.automation.tests.FlipkartHomeTest"/>
-            <class name="com.flipkart.automation.tests.FlipkartSearchTest"/>
-            <class name="com.flipkart.automation.tests.FlipkartProductTest"/>
-            <class name="com.flipkart.automation.tests.FlipkartCartTest"/>
-            <class name="com.flipkart.automation.tests.FlipkartAddToCartTest"/>
-            <class name="com.flipkart.automation.tests.FlipkartCheckoutTest"/>
-        </classes>
+        <packages>
+            <package name="com.flipkart.automation.tests"/>
+        </packages>
     </test>
 </suite>

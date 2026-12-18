@@ -23,9 +23,6 @@ public class FlipkartCartPage extends BasePage {
     private static final By EMPTY_CART = By.xpath(
             "//div[normalize-space(text())='Missing Cart items?' or normalize-space(text())='Your cart is empty!']");
     private static final By PRICE_DETAILS = By.xpath("//div[normalize-space(text())='Price Details']");
-    // Flipkart serves two cart layouts, labelled "Place Order" and "Place order".
-    private static final By PLACE_ORDER = By.xpath(
-            "//div[normalize-space(text())='Place Order' or normalize-space(text())='Place order']");
 
     public FlipkartCartPage(WebDriver driver) {
         super(driver);
@@ -33,7 +30,7 @@ public class FlipkartCartPage extends BasePage {
 
     FlipkartCartPage waitUntilLoaded() {
         waitUntilReady("cart lines or the empty cart message",
-                () -> !driver.findElements(CART_LINES).isEmpty() || isDisplayed(EMPTY_CART));
+                () -> isPresent(CART_LINES) || isDisplayed(EMPTY_CART));
         return this;
     }
 
@@ -81,7 +78,7 @@ public class FlipkartCartPage extends BasePage {
         if (!isDisplayed(option)) {
             if (isDisplayed(waitForLine(productName, optionXpath("more")))) {
                 throw new IllegalArgumentException("Quantity " + quantity
-                        + " is not listed directly in the dropdown. Set cart.updatedQuantity to a listed value.");
+                        + " is not listed directly in the dropdown. Use a quantity listed in the dropdown.");
             }
             return false;
         }
@@ -99,12 +96,6 @@ public class FlipkartCartPage extends BasePage {
         click(waitForLine(productName, REMOVE));
         waits.until("'" + productName + "' to leave the cart", d -> findLine(productName) == 0);
         return waitUntilLoaded();
-    }
-
-    /** Starts checkout. This never places an order: Flipkart asks for login, address and payment first. */
-    public FlipkartCheckoutPage proceedToCheckout() {
-        click(PLACE_ORDER);
-        return new FlipkartCheckoutPage(driver).waitUntilLoaded();
     }
 
     private String optionXpath(String label) {

@@ -1,37 +1,34 @@
 package com.flipkart.automation.pages;
 
-import com.flipkart.automation.base.BasePage;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 
 /**
  * Fashion category listing, such as Shirts & Tees. Unlike search results, its cards carry the product name
  * as text instead of an image alt, and there is no "Showing ... results" heading.
  */
-public class FlipkartFashionListingPage extends BasePage {
+public class FlipkartFashionListingPage extends BaseListingPage {
 
-    private static final By PRODUCT_CARDS = By.cssSelector("div[data-id]");
     private static final By SHIRTS_CATEGORY = By.xpath("//a[normalize-space()='Shirts']");
     private static final By TSHIRTS_CATEGORY = By.xpath("//a[normalize-space()='T-shirts']");
-    private static final String GENDER_SECTION = "//section[.//div[normalize-space(text())='Gender']]";
-    private static final By GENDER_HEADER = By.xpath(GENDER_SECTION + "//div[normalize-space(text())='Gender']");
     // Applied filters are listed as removable chips in the section headed "Filters".
     private static final By APPLIED_FILTERS = By.xpath("//section[.//span[normalize-space()='Filters']]");
-    private static final By NEXT_PAGE = By.xpath(
-            "//a[contains(@href,'page=') and translate(normalize-space(),'next','NEXT')='NEXT']");
 
     public FlipkartFashionListingPage(WebDriver driver) {
         super(driver);
     }
 
     FlipkartFashionListingPage waitUntilLoaded() {
-        waitUntilReady("fashion product listing", () -> !driver.findElements(PRODUCT_CARDS).isEmpty());
+        waitUntilReady("fashion product listing", this::isListingReady);
         log.info("Listing opened: {}", driver.getTitle());
         return this;
+    }
+
+    @Override
+    protected boolean isListingReady() {
+        return isPresent(PRODUCT_CARDS);
     }
 
     /** Shirts & Tees lists both Shirts and T-shirts in its category tree. */
@@ -39,19 +36,28 @@ public class FlipkartFashionListingPage extends BasePage {
         return isDisplayed(SHIRTS_CATEGORY) && isDisplayed(TSHIRTS_CATEGORY);
     }
 
-    /** Ticks the given option of the Gender filter and waits until the listing shows it as applied. */
+    /** Ticks the given option of the Gender filter. */
     public FlipkartFashionListingPage selectGender(String gender) {
-        if (isFilterApplied(gender)) {
+        return selectFilter("Gender", gender);
+    }
+
+    /**
+     * Ticks an option of any filter section, such as Gender, Brand or Size, and waits until the listing shows
+     * it as applied. The section is expanded first when its options are collapsed.
+     */
+    public FlipkartFashionListingPage selectFilter(String filter, String option) {
+        if (isFilterApplied(option)) {
             return this;
         }
-        By option = By.xpath(GENDER_SECTION + "//div[@title='" + gender + "']//label");
-        if (!isDisplayed(option)) {
-            click(GENDER_HEADER);
+        String section = "//section[.//div[normalize-space(text())='" + filter + "']]";
+        By optionLabel = By.xpath(section + "//div[@title='" + option + "']//label");
+        if (!isDisplayed(optionLabel)) {
+            click(By.xpath(section + "//div[normalize-space(text())='" + filter + "']"));
         }
-        click(option);
-        waitUntilReady("Gender filter '" + gender + "' to be applied",
-                () -> isFilterApplied(gender) && !driver.findElements(PRODUCT_CARDS).isEmpty());
-        log.info("Gender filter applied: {}", gender);
+        click(optionLabel);
+        waitUntilReady(filter + " filter '" + option + "' to be applied",
+                () -> isFilterApplied(option) && isListingReady());
+        log.info("{} filter applied: {}", filter, option);
         return this;
     }
 
@@ -68,38 +74,19 @@ public class FlipkartFashionListingPage extends BasePage {
 
     /** Whether a product with exactly this name is listed on the current page. */
     public boolean isProductListed(String productName) {
-        return !driver.findElements(cardNamed(productName)).isEmpty();
+        return isPresent(cardNamed(productName));
     }
 
-    /** Opens the next listing page. Returns false when this is the last one. */
-    public boolean goToNextPage() {
-        if (!isDisplayed(NEXT_PAGE)) {
-            return false;
-        }
-        List<String> previousIds = cardIds();
-        click(NEXT_PAGE);
-        waitUntilReady("next listing page", () -> {
-            List<String> ids = cardIds();
-            return !ids.isEmpty() && !ids.equals(previousIds);
-        });
-        return true;
+    /** Whether a product with exactly this name is listed on this or one of the next pages, up to {@code maxPages}. */
+    public boolean findProduct(String productName, int maxPages) {
+        return findOnPages(maxPages, () -> Optional.of(productName).filter(this::isProductListed)).isPresent();
     }
 
-    /** Opens the first product with exactly this name and follows it into the new tab it opens in. */
+    /** Opens the first product with exactly this name. */
     public FlipkartProductPage selectProduct(String productName) {
         String productId = waits.until("card of '" + productName + "'",
                 d -> d.findElement(cardNamed(productName)).getDomAttribute("data-id"));
-        log.info("Open product {} ({})", productName, productId);
-        Set<String> knownWindows = driver.getWindowHandles();
-        click(By.cssSelector("div[data-id='" + productId + "'] a[href*='/p/']"));
-        switchToWindow(knownWindows);
-        return new FlipkartProductPage(driver).waitUntilLoaded();
-    }
-
-    private List<String> cardIds() {
-        return waits.until("product cards", d -> d.findElements(PRODUCT_CARDS).stream()
-                .map((WebElement card) -> card.getDomAttribute("data-id"))
-                .toList());
+        return openProductCard(productId);
     }
 
     private static By cardNamed(String productName) {

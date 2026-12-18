@@ -46,8 +46,15 @@ public class TestListener implements ITestListener {
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        LOG.warn("SKIPPED {}", displayName(result), result.getThrowable());
         ExtentTest test = currentEntry(result);
+        if (result.wasRetried()) {
+            // The RetryAnalyzer runs the test again; only the final attempt belongs in the report.
+            LOG.warn("RETRYING {} after: {}", displayName(result), String.valueOf(result.getThrowable()));
+            ExtentManager.getReports().removeTest(test);
+            ExtentTestManager.endTest();
+            return;
+        }
+        LOG.warn("SKIPPED {}", displayName(result), result.getThrowable());
         if (result.getThrowable() == null) {
             test.skip("Test skipped");
         } else {

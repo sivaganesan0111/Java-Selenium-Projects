@@ -1,6 +1,6 @@
 package com.flipkart.automation.dataproviders;
 
-import com.flipkart.automation.config.ConfigReader;
+import com.flipkart.automation.config.TestData;
 import com.flipkart.automation.utilities.ExcelUtils;
 import org.testng.annotations.DataProvider;
 
@@ -22,7 +22,7 @@ public class TestDataProvider {
     /** Supplies every row. The test itself skips rows marked {@code Execute = N}, so that they are reported. */
     @DataProvider(name = "addToCart")
     public Object[][] addToCart() {
-        return new ExcelUtils(ConfigReader.get("testdata.addToCart")).readSheet("AddToCart").stream()
+        return new ExcelUtils(TestData.get("addToCart.workbook")).readSheet("AddToCart").stream()
                 .map(row -> new Object[] {AddToCartData.from(row)})
                 .toArray(Object[][]::new);
     }

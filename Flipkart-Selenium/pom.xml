@@ -75,6 +75,13 @@
                     <suiteXmlFiles>
                         <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
+                    <properties>
+                        <!-- Registered here, not in a suite file, so retries also apply to -Dtest runs. -->
+                        <property>
+                            <name>listener</name>
+                            <value>com.flipkart.automation.listeners.RetryTransformer</value>
+                        </property>
+                    </properties>
                 </configuration>
             </plugin>
         </plugins>

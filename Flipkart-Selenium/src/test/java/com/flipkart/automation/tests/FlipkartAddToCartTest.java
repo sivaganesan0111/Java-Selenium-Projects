@@ -16,9 +16,9 @@ import org.testng.annotations.Test;
 /** Adds the product variant and quantity of each Excel row to the cart of a new guest session. */
 public class FlipkartAddToCartTest extends BaseTest {
 
-    @Test(description = "Add to cart from Excel", groups = "regression",
+    @Test(description = "FK_TC_ADD_001 - Add to cart from Excel", groups = "regression",
             dataProvider = "addToCart", dataProviderClass = TestDataProvider.class)
-    public void FK_TC_ADD_001(AddToCartData data) {
+    public void verifyAddToCartFromExcel(AddToCartData data) {
         if (!data.execute()) {
             throw new SkipException(data.testCaseId() + " skipped: Execute = N");
         }
@@ -28,15 +28,9 @@ public class FlipkartAddToCartTest extends BaseTest {
         step("Product searched: " + data.searchKeyword());
         FlipkartSearchResultsPage results = new FlipkartHomePage(driver()).open().searchFor(data.searchKeyword());
         int maxPages = ConfigReader.getInt("search.maxPages");
-        int page = 1;
-        Optional<String> listedName = results.findProductVariant(product, storage);
-        while (listedName.isEmpty() && page < maxPages && results.goToNextPage()) {
-            page++;
-            step("Not listed yet, checking results page " + page);
-            listedName = results.findProductVariant(product, storage);
-        }
+        Optional<String> listedName = results.findProductVariant(product, storage, maxPages);
         Assert.assertTrue(listedName.isPresent(), "Product unavailable: '" + product + "' with " + storage
-                + " is not listed in the first " + page + " result page(s) for '" + data.searchKeyword() + "'");
+                + " is not listed within " + maxPages + " result page(s) for '" + data.searchKeyword() + "'");
 
         step("Open the product: " + listedName.get());
         FlipkartProductPage productPage = results.selectProductByName(listedName.get());

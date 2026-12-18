@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Short smoke suite: mvn clean test -DsuiteXmlFile=testng-smoke.xml -->
+<suite name="Flipkart Smoke Suite" parallel="none" thread-count="2">
+    <test name="Flipkart Smoke">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.flipkart.automation.tests"/>
+        </packages>
+    </test>
+</suite>

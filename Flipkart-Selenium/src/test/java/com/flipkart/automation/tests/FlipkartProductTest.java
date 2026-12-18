@@ -1,7 +1,7 @@
 package com.flipkart.automation.tests;
 
 import com.flipkart.automation.base.BaseTest;
-import com.flipkart.automation.config.ConfigReader;
+import com.flipkart.automation.config.TestData;
 import com.flipkart.automation.pages.FlipkartHomePage;
 import com.flipkart.automation.pages.FlipkartProductPage;
 import com.flipkart.automation.pages.FlipkartSearchResultsPage;
@@ -12,11 +12,11 @@ public class FlipkartProductTest extends BaseTest {
 
     @Test(description = "TC04 - Verify product name and price", groups = "regression")
     public void verifyProductNameAndPrice() {
-        String productName = ConfigReader.get("product.name");
+        String productName = TestData.get("product.name");
 
         step("Search for the configured product and note its listed name and price");
         FlipkartSearchResultsPage results = new FlipkartHomePage(driver()).open()
-                .searchFor(ConfigReader.get("product.searchTerm"));
+                .searchFor(TestData.get("product.searchTerm"));
         String listedName = results.getProductName(productName);
         int listedPrice = results.getProductPrice(productName);
 

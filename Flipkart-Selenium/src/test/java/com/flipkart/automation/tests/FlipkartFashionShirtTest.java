@@ -2,6 +2,7 @@ package com.flipkart.automation.tests;
 
 import com.flipkart.automation.base.BaseTest;
 import com.flipkart.automation.config.ConfigReader;
+import com.flipkart.automation.config.TestData;
 import com.flipkart.automation.pages.FlipkartFashionListingPage;
 import com.flipkart.automation.pages.FlipkartFashionPage;
 import com.flipkart.automation.pages.FlipkartHomePage;
@@ -18,8 +19,8 @@ public class FlipkartFashionShirtTest extends BaseTest {
     @Test(description = "TC_FLIPKART_FASHION_SHIRT_001 - Add a men's shirt in size XL to the cart from Fashion",
             groups = "regression")
     public void verifyMenShirtAddToCart() {
-        String productName = ConfigReader.get("fashion.productName");
-        String size = ConfigReader.get("fashion.size");
+        String productName = TestData.get("fashion.productName");
+        String size = TestData.get("fashion.size");
 
         step("Open Flipkart and navigate to Fashion");
         FlipkartFashionPage fashionPage = new FlipkartHomePage(driver()).open().openFashion();
@@ -37,13 +38,8 @@ public class FlipkartFashionShirtTest extends BaseTest {
 
         step("Find the product: " + productName);
         int maxPages = ConfigReader.getInt("search.maxPages");
-        int page = 1;
-        while (!listing.isProductListed(productName) && page < maxPages && listing.goToNextPage()) {
-            page++;
-            step("Not listed yet, checking listing page " + page);
-        }
-        Assert.assertTrue(listing.isProductListed(productName), "Product unavailable: '" + productName
-                + "' is not listed in the first " + page + " page(s) of Men's Shirts & Tees");
+        Assert.assertTrue(listing.findProduct(productName, maxPages), "Product unavailable: '" + productName
+                + "' is not listed within " + maxPages + " page(s) of Men's Shirts & Tees");
 
         step("Open the product details page");
         FlipkartProductPage productPage = listing.selectProduct(productName);
@@ -60,9 +56,9 @@ public class FlipkartFashionShirtTest extends BaseTest {
         attachScreenshot("Size_" + size + "_Selected");
 
         step("Add the product to the cart");
-        int cartCount = productPage.getCartCount();
-        productPage.addSelectedSizeToCart();
-        Assert.assertEquals(productPage.getCartCount(), cartCount + 1, "Cart badge did not increase");
+        int cartCount = productPage.header().getCartCount();
+        productPage.addToCart();
+        Assert.assertEquals(productPage.header().getCartCount(), cartCount + 1, "Cart badge did not increase");
         Assert.assertTrue(productPage.isGoToCartDisplayed(), "'Go to cart' is not shown after adding the product");
         step("Added to cart: " + heading + ", size " + size);
         attachScreenshot("Product_Added_To_Cart");
